@@ -1,35 +1,56 @@
-# OCIC Demo Video
+# Demo Video Maker
 
-Remotion project that renders a 30s vertical (1080x1920, 30fps) demo video of the OCIC resident app from a screen recording.
+Remotion toolkit for developers to turn a raw app screen recording into a polished vertical demo video (1080x1920, 30fps) in their own style.
 
-## Setup
+You provide two things:
+
+1. **Your recording**: a screen recording of your app.
+2. **A reference video**: a demo whose look you want (pacing, zoom punches, captions, colours, cards).
+
+You edit one config file to describe the shots and style. Remotion renders the finished video: device frame, camera zooms, tap ripples, animated captions, feature counter, interlude cards and sound effects.
+
+The repo ships with a worked example (the OCIC resident app demo) so you can see every option in use.
+
+## Quick start
 
 ```bash
 npm install
+# put your recording in public/ and set SOURCE.file in src/project.config.ts
+npm run studio   # live preview
+npm run render   # out/ocic_demo_1080x1920.mp4
 ```
 
-## Assets
+Video files (`*.mp4`, `*.mov`) and `out/` are git-ignored. Each developer supplies their own recording in `public/`.
 
-Large video files are not tracked in git. Put these in `public/`:
+## Make your own demo
 
-- `src_clean.mp4`
-- `src_sdr.mp4`
+Everything project-specific lives in **`src/project.config.ts`**. Edit it top to bottom:
 
-Source recording is HDR 1242x2688 60fps; `src_sdr.mp4` is the SDR conversion used for editing. Other assets (`whoosh.wav`, `pop.wav`, `tick.wav`) are tracked.
+| Section | What it controls |
+|---|---|
+| `FPS`, `SLOW` | Frame rate and global pacing (1.0 = as written, 1.2 = 20% slower) |
+| `SOURCE` | Recording file, pixel size, top crop (hides status bar), header colour under the drawn status bar |
+| `C` | Theme colours: `bg`, `ink`, `accent`, `white` |
+| `BRAND` | Top pill text and the counter label |
+| `INTRO_CARD`, `RECAP` | Interlude card content: headline, tiles, checklist |
+| `RAW_SHOTS` | Shot list: output time, source time, camera keyframes, tap ripples, floating tags |
+| `RAW_CAPTIONS` | Captions with one highlighted word each |
+| `RAW_COUNTER` | Feature counter ticks |
 
-## Usage
+Matching the reference video:
 
-```bash
-npm run studio   # preview in Remotion Studio
-npm run render   # render to out/ocic_demo_1080x1920.mp4 (H.264, crf 18)
-```
+1. Watch the reference and note cut points, zoom moments, caption timing and colours.
+2. Find the matching moments in your recording and write them as shots (`src`/`srcEnd` = source time, `from`/`to` = output time).
+3. Add camera keys: `s` is phone width as a fraction of the frame (0.77 = wide, 1.4 = tight punch-in), `fx`/`fy` is the focus point in source pixels.
+4. Set colours and captions to match the reference style.
 
-`out/` is git-ignored.
+`shot_list.md` shows how the example was planned from a recording, including dead-time cuts, zoom rules and privacy blurring.
 
 ## Structure
 
-- `src/index.ts` - entry, registers root
-- `src/Root.tsx` - `OcicDemo` composition
-- `src/Demo.tsx` - scenes, captions, overlays
-- `src/shots.ts` - shot timings and pacing (`SLOW`)
-- `shot_list.md` - shot-by-shot breakdown (zoom, focus point, captions)
+- `src/project.config.ts` - **your config** (the only file you normally edit)
+- `src/Demo.tsx` - rendering: device frame, camera, captions, cards, sound
+- `src/shots.ts` - pacing engine; applies `SLOW` to the config data
+- `src/types.ts` - shared types
+- `src/Root.tsx`, `src/index.ts` - Remotion composition and entry
+- `public/` - recording and sound effects (`whoosh.wav`, `pop.wav`, `tick.wav`)

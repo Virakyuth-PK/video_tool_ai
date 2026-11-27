@@ -7,6 +7,7 @@ import {loadFont} from '@remotion/google-fonts/Poppins';
 import {
   C, CAPTIONS, COUNTER, COUNTER_END, FPS, Key, SHOTS, SRC_H, SRC_TOP_CROP, SRC_W, Shot, VideoShot,
 } from './shots';
+import {BRAND, INTRO_CARD, RECAP, SOURCE} from './project.config';
 
 const {fontFamily} = loadFont('normal', {weights: ['500', '600', '700', '800'], subsets: ['latin']});
 
@@ -52,7 +53,7 @@ const outline = (px: number, col: string) => {
   return s.join(',');
 };
 
-const Pill: React.FC<{children: React.ReactNode; bg?: string; size?: number; style?: React.CSSProperties}> = ({children, bg = C.rust, size = 30, style}) => (
+const Pill: React.FC<{children: React.ReactNode; bg?: string; size?: number; style?: React.CSSProperties}> = ({children, bg = C.accent, size = 30, style}) => (
   <span style={{background: bg, color: C.white, borderRadius: size, padding: `${size * 0.18}px ${size * 0.55}px`, fontWeight: 700, fontSize: size, letterSpacing: 1, display: 'inline-block', lineHeight: 1.15, ...style}}>{children}</span>
 );
 
@@ -62,7 +63,7 @@ const Ripple: React.FC<{x: number; y: number; t: number}> = ({x, y, t}) => {
   const r = interpolate(p, [0, 1], [20, 110], {easing: Easing.out(Easing.cubic)});
   return (
     <>
-      <div style={{position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `6px solid ${C.rust}`, opacity: 1 - p}} />
+      <div style={{position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `6px solid ${C.accent}`, opacity: 1 - p}} />
       <div style={{position: 'absolute', left: x - 26, top: y - 26, width: 52, height: 52, borderRadius: '50%', background: C.white, opacity: 0.85 * (1 - p), boxShadow: '0 4px 14px rgba(0,0,0,.35)'}} />
     </>
   );
@@ -77,7 +78,7 @@ const MiniTag: React.FC<{x: number; y: number; text: string; t: number; dur: num
   return (
     <div style={{position: 'absolute', left: cx, top: y - 92, transform: `translate(-50%,0) translateY(${out * -20}px) scale(${inS * (1 - out * 0.3)})`, opacity: 1 - out, transformOrigin: '50% 100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
       <Pill size={30} style={{boxShadow: '0 6px 18px rgba(0,0,0,.3)'}}>{text}</Pill>
-      <div style={{width: 0, height: 0, borderLeft: '12px solid transparent', borderRight: '12px solid transparent', borderTop: `14px solid ${C.rust}`, marginLeft: (x - cx) * 2}} />
+      <div style={{width: 0, height: 0, borderLeft: '12px solid transparent', borderRight: '12px solid transparent', borderTop: `14px solid ${C.accent}`, marginLeft: (x - cx) * 2}} />
     </div>
   );
 };
@@ -103,7 +104,7 @@ const StatusBar: React.FC<{k: number; bg: string}> = ({k, bg}) => {
 
 const Device: React.FC<{cam: Cam; srcT: number; children: React.ReactNode}> = ({cam, srcT, children}) => {
   const r = 120 * cam.k; // screen corner radius
-  const barBg = srcT < 6.3 ? '#E9E6D7' : '#EEEEEE'; // app header colour under status bar
+  const barBg = (SOURCE.statusBar.find((b) => srcT < b.until) ?? SOURCE.statusBar[SOURCE.statusBar.length - 1]).color;
   const btn = (side: 'left' | 'right', top: number, len: number) => (
     <div style={{position: 'absolute', [side]: -BEZEL - 7, top: cam.ty + top * cam.h, width: 7, height: len * cam.h, background: '#2a2a2a', borderRadius: 4}} />
   );
@@ -129,11 +130,11 @@ const VideoShotView: React.FC<{shot: VideoShot}> = ({shot}) => {
   const cam = camFor(k.s, k.fx, k.fy);
   const inner: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: cam.w, height: cam.h};
   return (
-    <AbsoluteFill style={{background: C.cream}}>
+    <AbsoluteFill style={{background: C.bg}}>
       <Device cam={cam} srcT={shot.src + t * rate}>
         {shot.freeze
           ? <Img src={staticFile(shot.freeze)} style={inner} />
-          : <OffthreadVideo src={staticFile('src_clean.mp4')} trimBefore={Math.round(shot.src * FPS)} playbackRate={rate} muted style={inner} />}
+          : <OffthreadVideo src={staticFile(SOURCE.file)} trimBefore={Math.round(shot.src * FPS)} playbackRate={rate} muted style={inner} />}
       </Device>
       {(shot.ripples ?? []).map((r, i) => {
         const p = map(cam, r.x, r.y);
@@ -154,28 +155,27 @@ const useEnter = (delay = 0) => {
   return spring({frame: frame - delay * fps, fps, config: {damping: 14, stiffness: 160}});
 };
 
-const GuestCard: React.FC = () => {
+const IntroCard: React.FC = () => {
   const e = useEnter();
-  const tiles = ['Projects', 'Loan Calc', 'For Rent', 'For Sale'];
-  const icons = ['◎', '±', '⌂', '✎'];
+  const {eyebrow, headline, panelTitle, cta, tiles} = INTRO_CARD;
   return (
-    <AbsoluteFill style={{background: C.cream, fontFamily, alignItems: 'center'}}>
+    <AbsoluteFill style={{background: C.bg, fontFamily, alignItems: 'center'}}>
       <div style={{marginTop: 220, opacity: e, transform: `translateY(${(1 - e) * 40}px)`, textAlign: 'center'}}>
-        <div style={{fontSize: 40, fontWeight: 700, color: C.rust, letterSpacing: 4}}>NO ACCOUNT NEEDED</div>
-        <div style={{fontSize: 104, fontWeight: 800, color: C.ink, lineHeight: 1.05, marginTop: 14}}>Explore before<br />you sign up</div>
+        <div style={{fontSize: 40, fontWeight: 700, color: C.accent, letterSpacing: 4}}>{eyebrow}</div>
+        <div style={{fontSize: 104, fontWeight: 800, color: C.ink, lineHeight: 1.05, marginTop: 14}}>{headline.map((l, i) => <React.Fragment key={i}>{i > 0 && <br />}{l}</React.Fragment>)}</div>
       </div>
       <div style={{marginTop: 70, width: 960, background: C.white, border: `4px solid ${C.ink}`, borderRadius: 40, padding: 40, boxShadow: `14px 14px 0 ${C.ink}`, transform: `scale(${0.85 + 0.15 * e})`, opacity: e}}>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-          <div style={{fontSize: 40, fontWeight: 800, color: C.ink}}>EXPLORE IN GUEST MODE</div>
-          <Pill size={28}>GO →</Pill>
+          <div style={{fontSize: 40, fontWeight: 800, color: C.ink}}>{panelTitle}</div>
+          <Pill size={28}>{cta}</Pill>
         </div>
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 32}}>
           {tiles.map((tl, i) => {
             const p = useEnter(0.35 + i * 0.12); // eslint-disable-line react-hooks/rules-of-hooks
             return (
-              <div key={tl} style={{background: C.cream, borderRadius: 26, padding: '40px 26px', display: 'flex', alignItems: 'center', gap: 18, transform: `scale(${p})`, opacity: p}}>
-                <div style={{width: 80, height: 80, borderRadius: 22, background: C.rust, color: C.white, fontSize: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800}}>{icons[i]}</div>
-                <div style={{fontSize: 46, fontWeight: 700, color: C.ink}}>{tl}</div>
+              <div key={tl.label} style={{background: C.bg, borderRadius: 26, padding: '40px 26px', display: 'flex', alignItems: 'center', gap: 18, transform: `scale(${p})`, opacity: p}}>
+                <div style={{width: 80, height: 80, borderRadius: 22, background: C.accent, color: C.white, fontSize: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800}}>{tl.icon}</div>
+                <div style={{fontSize: 46, fontWeight: 700, color: C.ink}}>{tl.label}</div>
               </div>
             );
           })}
@@ -185,14 +185,13 @@ const GuestCard: React.FC = () => {
   );
 };
 
-const RECAP = ['Bills & payments', 'Repairs & feedback', 'Guest mode', 'Project directory', 'Rental listings', 'Filter by project'];
 const RecapCard: React.FC = () => {
   const e = useEnter();
   return (
-    <AbsoluteFill style={{background: C.cream, fontFamily, alignItems: 'center'}}>
+    <AbsoluteFill style={{background: C.bg, fontFamily, alignItems: 'center'}}>
       <div style={{marginTop: 210, display: 'flex', alignItems: 'center', gap: 28, opacity: e, transform: `translateY(${(1 - e) * 40}px)`}}>
-        <div style={{fontSize: 210, fontWeight: 800, color: 'transparent', WebkitTextStroke: `6px ${C.ink}`, lineHeight: 1}}>06</div>
-        <Pill bg={C.ink} size={32}>FEATURES SHOWN</Pill>
+        <div style={{fontSize: 210, fontWeight: 800, color: 'transparent', WebkitTextStroke: `6px ${C.ink}`, lineHeight: 1}}>{String(RECAP.length).padStart(2, '0')}</div>
+        <Pill bg={C.ink} size={32}>{BRAND.counterLabel}</Pill>
       </div>
       <div style={{marginTop: 40, width: 960, background: C.ink, borderRadius: 36, padding: '34px 44px', boxShadow: '0 24px 60px rgba(0,0,0,.25)', opacity: e}}>
         <div style={{display: 'flex', gap: 12, marginBottom: 22}}>
@@ -202,8 +201,8 @@ const RecapCard: React.FC = () => {
           const p = useEnter(0.25 + i * 0.16); // eslint-disable-line react-hooks/rules-of-hooks
           return (
             <div key={r} style={{display: 'flex', alignItems: 'center', gap: 22, margin: '20px 0', opacity: p, transform: `translateX(${(1 - p) * -30}px)`, fontFamily: 'Menlo, monospace'}}>
-              <span style={{color: C.rust, fontSize: 52, fontWeight: 700}}>✓</span>
-              <span style={{color: C.cream, fontSize: 50}}>{r}</span>
+              <span style={{color: C.accent, fontSize: 52, fontWeight: 700}}>✓</span>
+              <span style={{color: C.bg, fontSize: 50}}>{r}</span>
             </div>
           );
         })}
@@ -220,7 +219,7 @@ const TitlePill: React.FC = () => {
   return (
     <div style={{position: 'absolute', top: 64, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: `translateY(${(1 - e) * -120}px)`}}>
       <div style={{background: C.ink, color: C.white, borderRadius: 40, padding: '10px 14px 10px 26px', fontSize: 28, fontWeight: 700, letterSpacing: 2, display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 6px 20px rgba(0,0,0,.25)'}}>
-        OCIC <Pill size={28}>RESIDENT</Pill> APP DEMO
+        {BRAND.title} <Pill size={28}>{BRAND.badge}</Pill> {BRAND.suffix}
       </div>
     </div>
   );
@@ -235,10 +234,10 @@ const Counter: React.FC = () => {
   const enter = interpolate(t, [COUNTER[0].t, COUNTER[0].t + 0.25], [0, 1], {extrapolateRight: 'clamp'});
   return (
     <div style={{position: 'absolute', left: 40, top: 1470, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', opacity: enter, transform: `translateX(${(1 - enter) * -60}px)`}}>
-      <div style={{fontSize: 120, fontWeight: 800, lineHeight: 1, color: C.cream, WebkitTextStroke: `5px ${C.ink}`, transform: `scale(${0.7 + 0.3 * pop})`, transformOrigin: '0% 50%', textShadow: '0 8px 24px rgba(0,0,0,.18)'}}>
+      <div style={{fontSize: 120, fontWeight: 800, lineHeight: 1, color: C.bg, WebkitTextStroke: `5px ${C.ink}`, transform: `scale(${0.7 + 0.3 * pop})`, transformOrigin: '0% 50%', textShadow: '0 8px 24px rgba(0,0,0,.18)'}}>
         {String(cur.n).padStart(2, '0')}
       </div>
-      <Pill bg={C.ink} size={20} style={{marginTop: 4}}>FEATURES SHOWN</Pill>
+      <Pill bg={C.ink} size={20} style={{marginTop: 4}}>{BRAND.counterLabel}</Pill>
     </div>
   );
 };
@@ -260,7 +259,7 @@ const Captions: React.FC = () => {
           transform: `translateY(${(1 - s) * 24}px) scale(${0.7 + 0.3 * s})`,
         };
         return isKey
-          ? <span key={i} style={{...st, background: C.rust, borderRadius: 22, padding: '2px 22px 8px', boxShadow: '0 8px 24px rgba(0,0,0,.3)'}}>{w}</span>
+          ? <span key={i} style={{...st, background: C.accent, borderRadius: 22, padding: '2px 22px 8px', boxShadow: '0 8px 24px rgba(0,0,0,.3)'}}>{w}</span>
           : <span key={i} style={{...st, textShadow: `${outline(5, C.ink)}, 0 8px 22px rgba(0,0,0,.45)`}}>{w}</span>;
       })}
     </div>
@@ -292,12 +291,12 @@ const SFX = buildSfx();
 // ---------- root ----------
 const shotView = (s: Shot) => {
   if (s.kind === 'video') return <VideoShotView shot={s} />;
-  if (s.kind === 'guest') return <GuestCard />;
+  if (s.kind === 'intro') return <IntroCard />;
   return <RecapCard />;
 };
 
 export const Demo: React.FC = () => (
-  <AbsoluteFill style={{background: C.cream, fontFamily}}>
+  <AbsoluteFill style={{background: C.bg, fontFamily}}>
     {SHOTS.map((s) => (
       <Sequence key={s.name} from={Math.round(s.from * FPS)} durationInFrames={Math.round((s.to - s.from) * FPS)} name={s.name}>
         {shotView(s)}

@@ -11,6 +11,8 @@ You edit one config file to describe the shots and style. Remotion renders the f
 
 The repo ships with a worked example (the OCIC resident app demo) so you can see every option in use.
 
+**Using an AI assistant?** Give it [`AI.md`](AI.md): rules, steps and a copy-paste prompt template that fills in the config for you.
+
 ## Quick start
 
 ```bash
@@ -48,6 +50,7 @@ Matching the reference video:
 
 ## Structure
 
+- `AI.md` - guide and prompt template for AI assistants
 - `src/project.config.ts` - **your config** (the only file you normally edit)
 - `src/Demo.tsx` - rendering: device frame, camera, captions, cards, sound
 - `src/shots.ts` - pacing engine; applies `SLOW` to the config data

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile,
+  AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile,
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Poppins';
@@ -134,7 +134,9 @@ const VideoShotView: React.FC<{shot: VideoShot}> = ({shot}) => {
       <Device cam={cam} srcT={shot.src + t * rate}>
         {shot.freeze
           ? <Img src={staticFile(shot.freeze)} style={inner} />
-          : <OffthreadVideo src={staticFile(SOURCE.file)} trimBefore={Math.round(shot.src * FPS)} playbackRate={rate} muted style={inner} />}
+          : rate > 0
+            ? <OffthreadVideo src={staticFile(SOURCE.file)} trimBefore={Math.round(shot.src * FPS)} playbackRate={rate} muted style={inner} />
+            : <Freeze frame={0}><OffthreadVideo src={staticFile(SOURCE.file)} trimBefore={Math.round(shot.src * FPS)} muted style={inner} /></Freeze>}
       </Device>
       {(shot.ripples ?? []).map((r, i) => {
         const p = map(cam, r.x, r.y);

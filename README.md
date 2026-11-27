@@ -15,7 +15,7 @@ Large video files are not tracked in git. Put these in `public/`:
 - `src_clean.mp4`
 - `src_sdr.mp4`
 
-Source recording is HDR 1242x2688 60fps; `src_sdr.mp4` is the SDR conversion used for editing. Other assets (`freeze_billing.png`, `whoosh.wav`, `pop.wav`, `tick.wav`) are tracked.
+Source recording is HDR 1242x2688 60fps; `src_sdr.mp4` is the SDR conversion used for editing. Other assets (`whoosh.wav`, `pop.wav`, `tick.wav`) are tracked.
 
 ## Usage
 

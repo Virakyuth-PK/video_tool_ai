@@ -38,7 +38,7 @@ const W = (t: number, s: number, fx = 621, fy = 1350): Key => ({t, s, fx, fy});
 const RAW_SHOTS: Shot[] = [
   {kind: 'video', name: 'Hook – resident home', from: 0, to: 2.0, src: 0, srcEnd: 0.8,
     keys: [W(0, 0.76), W(2.0, 0.77)]},
-  {kind: 'video', name: 'Billing summary', from: 2.0, to: 3.4, src: 0.75, srcEnd: 0.75, freeze: 'freeze_billing.png',
+  {kind: 'video', name: 'Billing summary', from: 2.0, to: 3.4, src: 0.75, srcEnd: 0.75,
     keys: [W(0, 0.77, 621, 1300), {t: 0.35, s: 1.4, fx: 620, fy: 1050}, {t: 1.4, s: 1.44, fx: 620, fy: 1060}],
     tags: [{text: 'TOTAL DUE', x: 640, y: 900, from: 2.45, to: 3.4}]},
   {kind: 'video', name: 'Services + news', from: 3.4, to: 6.4, src: 0.8, srcEnd: 3.9,
